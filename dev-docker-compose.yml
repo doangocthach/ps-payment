@@ -1,0 +1,26 @@
+services:
+  ps-postgresql:
+    image: postgres:14
+    hostname: postgresql
+    volumes:
+      - ps_posgresql:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: 'ps_payment_db'
+      POSTGRES_USER: 'sa'
+      POSTGRES_PASSWORD: '12345'
+    ports:
+      - 5436:5432
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          "PGPASSWORD=$POSTGRES_PASSWORD psql -h localhost -U sa -d ps_payment_db -c 'SELECT 1' || exit 1",
+        ]
+      interval: 10s
+      retries: 10
+      start_period: 10s
+      timeout: 3s
+
+volumes:
+  ps_posgresql: {}
